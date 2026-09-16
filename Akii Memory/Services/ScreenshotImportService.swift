@@ -64,6 +64,20 @@ final class ScreenshotImportService {
                 type: type
             )
             context.insert(newItem)
+
+            // 取件码/待办：在灵动岛显示 (取代原来的本地通知)
+            if type == .pickupCode {
+                let code = extractCode(from: text) ?? refinedTitle
+                if LiveActivityManager.isFoodPickupText(text) {
+                    // 餐饮取餐码：常驻显示，用户点「已完成」后关闭
+                    LiveActivityManager.shared.showFoodPickup(code: code)
+                } else {
+                    // 快递取件码：显示 30 秒后自动消失
+                    LiveActivityManager.shared.showPickup(code: code)
+                }
+            } else if type == .todo {
+                LiveActivityManager.shared.showTodo(text: text)
+            }
         }
         try? context.save()
     }
@@ -104,6 +118,16 @@ final class ScreenshotImportService {
         return nil
     }
 
+    // 3. 提取取件码（供灵动岛展示）
+    private static func extractCode(from text: String) -> String? {
+        let pattern = "[0-9A-Z]+(-[0-9A-Z]+)*"
+        if let range = text.range(of: pattern, options: .regularExpression) {
+            let value = String(text[range]).uppercased()
+            return value.count >= 4 ? value : nil
+        }
+        return nil
+    }
+
     private static func cleanTitle(_ raw: String) -> String {
         let forbidden = ["¥", ":", "：", "-", ">", "✅"]
         var clean = raw
@@ -115,6 +139,8 @@ final class ScreenshotImportService {
         for line in lines {
             if line.contains("考试") { return "📅 考试安排" }
             if line.contains("取件") { return "📦 取件提醒" }
+            if line.contains("截止") || line.contains("集合") || line.contains("报名")
+                || line.contains("记得") || line.contains("需要") { return "📌 待办提醒" }
         }
         return cleanTitle(lines.first ?? "未命名记忆")
     }
@@ -126,8 +152,11 @@ final class ScreenshotImportService {
     }
 
     private static func determineMemoType(text: String) -> RecognizedItemType {
-        if text.contains("取件") { return .pickupCode }
+        if text.contains("取件") || text.contains("取餐") { return .pickupCode }
         if text.contains("考试") { return .document }
+        if text.contains("截止") || text.contains("集合") || text.contains("报名")
+            || text.contains("记得") || text.contains("需要") || text.contains("交")
+            || text.contains("领表") || text.contains("签字") { return .todo }
         return .standard
     }
 }

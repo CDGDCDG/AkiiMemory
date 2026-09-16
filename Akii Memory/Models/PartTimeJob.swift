@@ -20,6 +20,7 @@ enum PartTimeJobType: String, Codable, CaseIterable, Identifiable {
 @Model
 final class PartTimeJob {
     // MARK: - 属性定义
+    @Attribute var id: UUID
     var date: Date
     var content: String
     var duration: Double      // 工时（小时）
@@ -29,10 +30,14 @@ final class PartTimeJob {
     var customIncome: Double? // 用于"其他兼职"的手动输入金额
     var isPaid: Bool          // 结款状态
     
+    /// 关联的记账（收入）记录 id，用于工作进账 <-> 记账收入的双向同步
+    var expenseID: UUID?
+    
     // MARK: - 初始化构造器
     // 💡 提示：参数顺序必须与 BackupManager 和 OCRProcessor 中的调用完全一致
     // 顺序：date -> content -> duration -> payer -> note -> type -> customIncome -> isPaid
     init(
+        id: UUID = UUID(),
         date: Date = .now,
         content: String = "",
         duration: Double = 0,
@@ -40,8 +45,10 @@ final class PartTimeJob {
         note: String = "",
         type: PartTimeJobType = .workStudy, // ✅ 默认值类型更新
         customIncome: Double? = nil,
-        isPaid: Bool = false
+        isPaid: Bool = false,
+        expenseID: UUID? = nil
     ) {
+        self.id = id
         self.date = date
         self.content = content
         self.duration = duration
@@ -50,6 +57,7 @@ final class PartTimeJob {
         self.type = type
         self.customIncome = customIncome
         self.isPaid = isPaid
+        self.expenseID = expenseID
     }
     
     // MARK: - 计算属性
@@ -57,7 +65,7 @@ final class PartTimeJob {
     var income: Double {
         if type == .workStudy {
             // 勤工俭学按 24元/小时 计算
-            return duration * 24.0
+            return duration * 25.0
         } else {
             // 其他兼职使用自定义金额
             return customIncome ?? 0.0

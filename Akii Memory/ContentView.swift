@@ -25,6 +25,7 @@ struct ContentView: View {
     ContentView()
         .modelContainer(for: [
             RecognizedItem.self,
-            Expense.self
+            Expense.self,
+            PartTimeJob.self
         ], inMemory: true)
 }

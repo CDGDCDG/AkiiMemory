@@ -13,7 +13,7 @@ final class JobImportService {
         
         var importCount = 0
         
-        for (index, line) in lines.enumerated() {
+        for (_, line) in lines.enumerated() {
             // 根据你提供的 CSV，第一行已经是数据，没有表头则不需要 continue
             // 如果你的 CSV 有表头（日期,内容...），请保留下面这行：
             // if index == 0 { continue }
@@ -68,6 +68,8 @@ final class JobImportService {
             )
             
             context.insert(job)
+            // 对于导入即为「已结款」的记录，同步到记账板块
+            JobSyncService.syncExpense(for: job, context: context)
             importCount += 1
         }
         
@@ -95,10 +97,12 @@ final class JobImportService {
         return result
     }
     
-    // 原有的添加方法保持不变
-    static func addJob(content: String, duration: Double, payer: String, note: String, type: PartTimeJobType, customIncome: Double?, isPaid: Bool, date: Date = Date(), context: ModelContext) {
+    // 原有的添加方法保持不变，返回创建的工作以便调用方同步记账
+    static func addJob(content: String, duration: Double, payer: String, note: String, type: PartTimeJobType, customIncome: Double?, isPaid: Bool, date: Date = Date(), context: ModelContext) -> PartTimeJob {
         let newJob = PartTimeJob(date: date, content: content, duration: duration, payer: payer, note: note, type: type, customIncome: customIncome, isPaid: isPaid)
         context.insert(newJob)
-        try? context.save()
+        // 创建即同步收入到记账板块
+        JobSyncService.syncExpense(for: newJob, context: context)
+        return newJob
     }
 }

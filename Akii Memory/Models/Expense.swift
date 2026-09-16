@@ -16,6 +16,7 @@ enum ExpenseType: String, Codable, CaseIterable, Identifiable {
 
 @Model
 final class Expense {
+    @Attribute var id: UUID
     var amount: Double
     var category: String
     var date: Date
@@ -29,8 +30,9 @@ final class Expense {
     // ✅ 支持图片和详细 OCR 内容
     @Attribute(.externalStorage) var imageData: Data?
     var content: String
-    
+
     init(
+        id: UUID = UUID(),
         amount: Double,
         category: String,
         date: Date = .now,
@@ -41,6 +43,7 @@ final class Expense {
         imageData: Data? = nil,
         content: String = ""
     ) {
+        self.id = id
         self.amount = amount
         self.category = category
         self.date = date

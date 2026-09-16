@@ -79,6 +79,10 @@ struct AllItemsView: View {
             return "shippingbox.fill"
         case .document:
             return "doc.text.fill"
+        case .todo:
+            return "checklist"
+        case .bill:
+            return "receipt.fill"
         case .standard:
             return "sparkles"
         }
@@ -90,6 +94,10 @@ struct AllItemsView: View {
             return .blue
         case .document:
             return .orange
+        case .todo:
+            return .red
+        case .bill:
+            return .green
         case .standard:
             return .purple
         }

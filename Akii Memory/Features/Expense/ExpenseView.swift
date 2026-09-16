@@ -145,6 +145,8 @@ struct ExpenseView: View {
             Text("\(expense.type == .income ? "+" : "-")¥\(expense.amount, specifier: "%.2f")")
                 .font(.system(.body, design: .rounded)).bold()
                 .foregroundStyle(expense.type == .income ? .green : .primary)
+                .contentTransition(.numericText())
+                .animation(.snappy(duration: 0.35), value: selectedMonth)
         }
         .padding()
         .background(Color(.secondarySystemGroupedBackground)) // 卡片背景
@@ -204,6 +206,7 @@ struct ExpenseView: View {
                         Text("总支出").font(.caption2).foregroundStyle(.secondary)
                         Text("¥\(Int(totalExpense))")
                             .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .contentTransition(.numericText())
                     }
                 }
                 
@@ -236,16 +239,25 @@ struct ExpenseView: View {
     }
     
     private func changeMonth(by value: Int) {
-        if let newDate = Calendar.current.date(byAdding: .month, value: value, to: selectedMonth) {
-            selectedMonth = newDate
+        withAnimation(.snappy(duration: 0.35)) {
+            if let newDate = Calendar.current.date(byAdding: .month, value: value, to: selectedMonth) {
+                selectedMonth = newDate
+            }
         }
     }
     
     private func summaryItem(title: String, amount: Double, color: Color) -> some View {
         VStack {
             Text(title).font(.caption).foregroundStyle(.secondary)
-            Text("¥\(Int(amount))").font(.headline).foregroundStyle(color).lineLimit(1)
+            Text("¥\(Int(amount))")
+                .font(.headline)
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .contentTransition(.numericText())
+                .animation(.snappy(duration: 0.35), value: selectedMonth)
         }
         .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(title) \(Int(amount)) 元")
     }
 }

@@ -116,8 +116,8 @@ struct PartTimeListView: View {
                                     Button {
                                         withAnimation(.spring()) {
                                             job.isPaid.toggle()
-                                            // 强制保存状态
-                                            try? modelContext.save()
+                                            // 同步进账到记账板块
+                                            JobSyncService.syncExpense(for: job, context: modelContext)
                                         }
                                     } label: {
                                         Label(job.isPaid ? "设为未结" : "确认结账",
@@ -210,9 +210,12 @@ struct PartTimeListView: View {
                         // 2. 调用 Service 执行真正的导入
                         let count = JobImportService.importFromCSV(content, context: modelContext)
                         
-                        // 3. 更新反馈信息
+                        // 3. 补偿同步：确保所有已结款记录都同步进账
+                        JobSyncService.reconcileAll(context: modelContext)
+                        
+                        // 4. 更新反馈信息
                         if count > 0 {
-                            importMessage = "成功导入 \(count) 条记录 ✅"
+                            importMessage = "成功导入 \(count) 条记录 ✅（已同步进账）"
                         } else {
                             importMessage = "未发现有效数据，请检查 CSV 格式"
                         }

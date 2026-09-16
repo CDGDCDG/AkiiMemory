@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import PhotosUI
 
 struct AkiiMemoView: View {
     @Environment(\.modelContext) private var modelContext
@@ -17,6 +18,9 @@ struct AkiiMemoView: View {
     @State private var showScanner = false
     @State private var showPhotoPicker = false
     @State private var selectedItem: RecognizedItem?
+    @State private var selectedPhotos: [PhotosPickerItem] = []
+    @State private var isImporting = false
+    @State private var importedCount = 0
     
     // 搜索过滤逻辑
     var filteredItems: [RecognizedItem] {
@@ -119,6 +123,57 @@ struct AkiiMemoView: View {
                     MemoDetailView(item: item)
                 }
             }
+            // ✅ 修复：绑定「扫描文档」入口
+            .sheet(isPresented: $showScanner, onDismiss: {
+                isImporting = false
+            }) {
+                DocumentScanner { images in
+                    isImporting = true
+                    for image in images {
+                        OCRProcessor.processAndSave(image: image, context: modelContext)
+                        importedCount += 1
+                    }
+                    LiveActivityManager.shared.showScanDone(count: importedCount)
+                    importedCount = 0
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        isImporting = false
+                    }
+                }
+            }
+            // ✅ 修复：绑定「从相册导入」入口
+            .photosPicker(isPresented: $showPhotoPicker, selection: $selectedPhotos, matching: .images)
+            .onChange(of: selectedPhotos) { _, newPhotos in
+                guard !newPhotos.isEmpty else { return }
+                isImporting = true
+                Task {
+                    for photo in newPhotos {
+                        if let data = try? await photo.loadTransferable(type: Data.self),
+                           let image = UIImage(data: data) {
+                            ScreenshotImportService.processScreenshot(image, context: modelContext)
+                            importedCount += 1
+                        }
+                    }
+                    LiveActivityManager.shared.showImportDone(count: importedCount)
+                    importedCount = 0
+                    selectedPhotos = []
+                    isImporting = false
+                }
+            }
+            // 处理中遮罩
+            .overlay {
+                if isImporting {
+                    VStack(spacing: 12) {
+                        ProgressView()
+                            .controlSize(.large)
+                        Text("AI 正在识别内容...")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(28)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .shadow(radius: 20)
+                }
+            }
         }
     }
     
@@ -154,6 +209,8 @@ struct AkiiMemoView: View {
         switch type {
         case .pickupCode: return "shippingbox.fill"
         case .document: return "doc.text.fill"
+        case .todo: return "checklist"
+        case .bill: return "receipt.fill"
         case .standard: return "sparkles"
         }
     }
@@ -162,6 +219,8 @@ struct AkiiMemoView: View {
         switch type {
         case .pickupCode: return .blue
         case .document: return .orange
+        case .todo: return .red
+        case .bill: return .green
         case .standard: return .purple
         }
     }

@@ -12,6 +12,7 @@ import SwiftData
 struct PartTimeDetailSheet: View {
     @Bindable var job: PartTimeJob // ✅ 使用 Bindable 实现自动双向绑定
     @Environment(\.dismiss) var dismiss
+    @Environment(\.modelContext) private var modelContext
     
     var body: some View {
         NavigationStack {
@@ -53,7 +54,7 @@ struct PartTimeDetailSheet: View {
                             Text("¥\(String(format: "%.2f", job.income))")
                                 .bold()
                         } label: {
-                            Label("预计收入", systemImage: "yen මෙයsign")
+                            Label("预计收入", systemImage: "yensign.circle.fill")
                                 .foregroundStyle(.green)
                         }
                     } else {
@@ -96,6 +97,16 @@ struct PartTimeDetailSheet: View {
             }
             .navigationTitle("工作详情")
             .navigationBarTitleDisplayMode(.inline)
+            .onChange(of: job.isPaid) { _, newValue in
+                // 结款状态变化时，自动同步进账到记账板块
+                JobSyncService.syncExpense(for: job, context: modelContext)
+            }
+            .onChange(of: job.duration) { _, _ in
+                if job.isPaid { JobSyncService.syncExpense(for: job, context: modelContext) }
+            }
+            .onChange(of: job.customIncome) { _, _ in
+                if job.isPaid { JobSyncService.syncExpense(for: job, context: modelContext) }
+            }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("完成") {

@@ -14,7 +14,9 @@ enum RecognizedItemType: String, Codable, CaseIterable, Identifiable {
     case standard = "记忆"      // 普通 Memo
     case pickupCode = "取件码"  // 取件码
     case document = "文档"      // 包含日程、会议等长文本
-    
+    case todo = "待办"          // 待办事项（考试、截止、集合等）
+    case bill = "账单"          // 账单、收款凭证
+
     var id: String { self.rawValue }
 }
 

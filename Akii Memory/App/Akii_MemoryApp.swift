@@ -18,32 +18,8 @@ struct Akii_MemoryApp: App {
     @StateObject private var notificationDelegate = NotificationDelegate()
     
     // MARK: - 数据库容器配置
-    var container: ModelContainer = {
-        let schema = Schema([
-            RecognizedItem.self,
-            Expense.self,
-            PartTimeJob.self
-        ])
-        
-        let appGroupID = "group.com.cdg.akiimemory"
-        let modelConfiguration: ModelConfiguration
-        
-        if let containerURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupID) {
-            let databaseURL = containerURL.appendingPathComponent("default.store")
-            // ✅ 修复 1：ModelConfiguration 是结构体，直接通过参数初始化，不要写成函数调用
-            modelConfiguration = ModelConfiguration(url: databaseURL, allowsSave: true)
-            print("📂 数据库路径 (AppGroup): \(databaseURL.path)")
-        } else {
-            print("⚠️ 未找到 App Group，使用默认沙盒路径")
-            modelConfiguration = ModelConfiguration(isStoredInMemoryOnly: false)
-        }
-        
-        do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("❌ 数据库初始化致命错误: \(error)")
-        }
-    }()
+    // ✅ 全局唯一容器：与 AppIntent（Shortcut 导入）共用同一 App Group 存储
+    var container: ModelContainer = sharedModelContainer
 
     // MARK: - 初始化
     init() {

@@ -51,7 +51,8 @@ class OCRProcessor {
         let shortTitle = title.count > 20 ? String(title.prefix(20)) : title
         let lowerText = text.lowercased()
         
-        if lowerText.contains("支付") || lowerText.contains("收款") || lowerText.contains("消费") {
+        if lowerText.contains("支付") || lowerText.contains("收款") || lowerText.contains("消费")
+            || lowerText.contains("账单") || lowerText.contains("金额") || lowerText.contains("total") {
             // 1. 记账
             let amount = extractAmount(from: text)
             
@@ -82,6 +83,20 @@ class OCRProcessor {
                 note: ""
             )
             context.insert(memo)
+            
+            // 取件码/待办：在灵动岛显示 (取代原来的本地通知)
+            if type == .pickupCode {
+                let code = extractCode(from: text) ?? extractCode(from: shortTitle) ?? shortTitle
+                if LiveActivityManager.isFoodPickupText(text) {
+                    // 餐饮取餐码：常驻显示，用户点「已完成」后关闭
+                    LiveActivityManager.shared.showFoodPickup(code: code)
+                } else {
+                    // 快递取件码：显示 30 秒后自动消失
+                    LiveActivityManager.shared.showPickup(code: code)
+                }
+            } else if type == .todo {
+                LiveActivityManager.shared.showTodo(text: text)
+            }
         }
         
         try? context.save()
@@ -95,13 +110,27 @@ class OCRProcessor {
         }
         return 0.0
     }
+
+    // 辅助：提取取件码（形如 8-3902 / 123456）
+    private static func extractCode(from text: String) -> String? {
+        let pattern = "[0-9A-Z]+(-[0-9A-Z]+)*"
+        if let range = text.range(of: pattern, options: .regularExpression) {
+            let value = String(text[range]).uppercased()
+            return value.count >= 4 ? value : nil
+        }
+        return nil
+    }
     
     // 辅助：判断类型
     private static func determineType(text: String) -> RecognizedItemType {
-        if text.contains("取件") || text.contains("提货") {
+        if text.contains("取件") || text.contains("提货") || text.contains("取餐") {
             return .pickupCode
-        } else if text.contains("会议") || text.contains("日程") {
+        } else if text.contains("会议") || text.contains("日程") || text.contains("考试") {
             return .document
+        } else if text.contains("截止") || text.contains("集合") || text.contains("报名")
+                    || text.contains("记得") || text.contains("需要") || text.contains("交")
+                    || text.contains("领表") || text.contains("签字") {
+            return .todo // ✅ 待办事项
         } else {
             return .standard // ✅ 修复：使用 .standard 替代 .general
         }

@@ -16,14 +16,14 @@ class SyncManager: ObservableObject {
     @Published var isSyncing = false
     @Published var lastSyncTime: Date? {
         didSet {
-            UserDefaults.standard.set(lastSyncTime, forKey: "LastSyncTime")
+            AppConstants.sharedDefaults.set(lastSyncTime, forKey: AppConstants.Keys.lastSyncTime)
         }
     }
     
     private let serverURL = "https://dav.jianguoyun.com/dav/" // 坚果云默认地址
     
     private init() {
-        if let time = UserDefaults.standard.object(forKey: "LastSyncTime") as? Date {
+        if let time = AppConstants.sharedDefaults.object(forKey: AppConstants.Keys.lastSyncTime) as? Date {
             lastSyncTime = time
         }
     }
@@ -41,6 +41,7 @@ class SyncManager: ObservableObject {
         }
         
         struct ExpenseData: Codable {
+            let id: UUID
             let amount: Double
             let category: String
             let note: String
@@ -59,6 +60,8 @@ class SyncManager: ObservableObject {
             let type: String
             let customIncome: Double?
             let isPaid: Bool
+            let expenseID: UUID?
+            let id: UUID
         }
         
         let items: [ItemData]
@@ -70,8 +73,8 @@ class SyncManager: ObservableObject {
     
     // MARK: - 主同步方法
     func sync(context: ModelContext) async {
-        guard let username = UserDefaults.standard.string(forKey: "NutstoreUser"), !username.isEmpty,
-              let password = UserDefaults.standard.string(forKey: "NutstorePass"), !password.isEmpty else {
+        guard let username = AppConstants.sharedDefaults.string(forKey: AppConstants.Keys.nutstoreUser), !username.isEmpty,
+              let password = AppConstants.sharedDefaults.string(forKey: AppConstants.Keys.nutstorePass), !password.isEmpty else {
             print("⚠️ 未配置坚果云账号，跳过同步")
             return
         }
@@ -121,6 +124,7 @@ class SyncManager: ObservableObject {
         // 映射记账 (适配新字段)
         let expenseData = expenses.map { expense in
             BackupData.ExpenseData(
+                id: expense.id,
                 amount: expense.amount,
                 category: expense.category,
                 note: expense.note,
@@ -141,7 +145,9 @@ class SyncManager: ObservableObject {
                 note: job.note,
                 type: job.type.rawValue,
                 customIncome: job.customIncome,
-                isPaid: job.isPaid
+                isPaid: job.isPaid,
+                expenseID: job.expenseID,
+                id: job.id
             )
         }
         

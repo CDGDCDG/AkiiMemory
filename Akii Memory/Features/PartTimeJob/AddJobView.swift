@@ -130,9 +130,10 @@ struct AddJobView: View {
     // MARK: - 保存逻辑
     private func saveJob() {
         let finalIncome = Double(customIncome)
-        
+
         // 调用 Service (注意参数顺序: date -> content -> duration -> payer -> note -> type...)
-        JobImportService.addJob(
+        // addJob 内部会在 isPaid 时自动同步进账到记账板块，返回创建的兼职记录
+        let _ = JobImportService.addJob(
             content: content,
             duration: duration,
             payer: payer,
@@ -143,7 +144,7 @@ struct AddJobView: View {
             date: date,
             context: modelContext
         )
-        
+
         dismiss()
     }
 }

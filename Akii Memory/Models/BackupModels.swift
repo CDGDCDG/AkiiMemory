@@ -31,6 +31,7 @@ struct BackupRecognizedItem: Codable {
 }
 
 struct BackupExpense: Codable {
+    let id: UUID?
     let amount: Double
     let category: String
     let date: Date
@@ -49,4 +50,6 @@ struct BackupPartTimeJob: Codable {
     let typeRawValue: String
     let customIncome: Double?
     let isPaid: Bool
+    let expenseID: UUID?
+    let id: UUID?
 }

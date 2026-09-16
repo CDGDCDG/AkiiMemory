@@ -16,17 +16,12 @@ struct ImportScreenshotIntent: AppIntent {
     @Parameter(title: "图片", supportedTypeIdentifiers: ["public.image"])
     var imageFile: IntentFile
 
-    // ⚠️ 请务必修改为你的 Group ID
-    private let appGroupID = "group.com.yourname.akiimemory"
-    
-    private var apiKey: String {
-        let defaults = UserDefaults(suiteName: appGroupID)
-        return defaults?.string(forKey: "VolcengineAPIKey")?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-    }
-    
-    private var modelID: String {
-        let defaults = UserDefaults(suiteName: appGroupID)
-        return defaults?.string(forKey: "VolcengineModel")?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "doubao-seed-1-6-flash-250828"
+    // ⚠️ 统一使用 App Constants 中的 Group ID
+    private let appGroupID = AppConstants.appGroupID
+
+    // ✅ 当前激活的 AI 配置（多档案），直接读 UserDefaults（非隔离）
+    private static var activeConfig: AIAgentProfile? {
+        AIAgentStore.activeProfileFromDefaults()
     }
 
     static var parameterSummary: some ParameterSummary {
@@ -36,8 +31,8 @@ struct ImportScreenshotIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog & ReturnsValue<String> {
         
-        if apiKey.isEmpty {
-            return .result(value: "❌ 缺 Key", dialog: "请在 App 设置中配置 API Key")
+        guard let config = Self.activeConfig, !config.apiKey.isEmpty else {
+            return .result(value: "❌ 缺 Key", dialog: "请在 App 设置中配置「AI Agent」并设为默认")
         }
         
         let imageData = imageFile.data
@@ -45,15 +40,16 @@ struct ImportScreenshotIntent: AppIntent {
             return .result(value: "❌ 图片无效", dialog: "无法解析图片")
         }
         
-        // Setup SwiftData Context
-        let schema = Schema([RecognizedItem.self, Expense.self, PartTimeJob.self])
-        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-        let container = try ModelContainer(for: schema, configurations: [config])
-        let context = container.mainContext
+        //Setup SwiftData Context —— 复用 App 全局共享的容器，
+        // 避免新建 ModelContainer 与已在运行的主 App 争用同一 store，导致 swiftdata.swiftdata error.
+        let context = sharedModelContainer.mainContext
         
         do {
-            // 📡 Call AI Service
-            let results = try await VolcengineService.analyze(image: image, apiKey: apiKey, model: modelID)
+            // 📡 Call AI Service —— 根据档案的供应商类型分派
+            let results: [VolcengineService.AnalysisResult] = try await Self.analyze(
+                image: image,
+                config: config
+            )
             
             if results.isEmpty {
                 return .result(value: "⚠️ 无内容", dialog: "AI 未提取到有效信息")
@@ -143,6 +139,38 @@ struct ImportScreenshotIntent: AppIntent {
             
         } catch {
             return .result(value: "❌ 错误", dialog: IntentDialog(stringLiteral: "错误: \(error.localizedDescription)"))
+        }
+    }
+
+    // MARK: - 按供应商类型分派
+
+    /// 根据配置档案的供应商类型调用对应的分析服务，统一返回 OpenAI 兼容协议的结果结构。
+    private static func analyze(image: UIImage, config: AIAgentProfile) async throws -> [VolcengineService.AnalysisResult] {
+        switch config.provider {
+        case .custom:
+            return try await VolcengineService.analyze(
+                image: image,
+                baseURL: AIAgentStore.normalizeBaseURL(config.baseURL),
+                apiKey: config.apiKey,
+                model: config.model
+            )
+        case .gemini:
+            let result = try await GeminiService.analyze(image: image, apiKey: config.apiKey, model: config.model)
+            // Gemini 返回单条结果：映射为统一结构（事件时间用 eventDate），供下方 switch 复用
+            return [VolcengineService.AnalysisResult(
+                type: result.type,
+                content: result.content,
+                merchantName: nil,
+                paymentMethod: nil,
+                eventTitle: result.eventTitle,
+                startTime: result.eventDate,
+                endTime: nil,
+                location: nil,
+                amount: result.amount,
+                category: result.category,
+                pickupCode: result.pickupCode,
+                stationName: result.stationName
+            )]
         }
     }
 }

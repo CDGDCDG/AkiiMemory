@@ -22,13 +22,13 @@ struct GeminiService {
         let eventDate: String?
     }
     
-    static func analyze(image: UIImage, apiKey: String) async throws -> AnalysisResult {
+    static func analyze(image: UIImage, apiKey: String, model: String = "gemini-1.5-flash") async throws -> AnalysisResult {
         // 1. 图片预处理
         guard let imageData = image.jpegData(compressionQuality: 0.6) else { throw URLError(.badURL) }
         let base64Image = imageData.base64EncodedString()
         
         // Gemini Pro Vision API URL
-        guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=\(apiKey)") else { throw URLError(.badURL) }
+        guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(model):generateContent?key=\(apiKey)") else { throw URLError(.badURL) }
         
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -112,5 +112,21 @@ struct GeminiService {
         guard let jsonData = cleanJson.data(using: .utf8) else { throw URLError(.cannotDecodeContentData) }
         
         return try JSONDecoder().decode(AnalysisResult.self, from: jsonData)
+    }
+    
+    // OpenAI 协议的简单文本连通测试占位：Gemini 使用 generateContent 端点
+    static func testConnection(apiKey: String, model: String) async throws -> Bool {
+        guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(model):generateContent?key=\(apiKey)") else { return false }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.addValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.timeoutInterval = 20
+        let body: [String: Any] = [
+            "contents": [["parts": [["text": "回复 OK"]]]],
+            "generationConfig": ["maxOutputTokens": 1]
+        ]
+        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        let (_, response) = try await URLSession.shared.data(for: request)
+        return (response as? HTTPURLResponse)?.statusCode == 200
     }
 }

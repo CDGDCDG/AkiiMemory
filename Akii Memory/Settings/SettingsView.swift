@@ -12,29 +12,23 @@ import UniformTypeIdentifiers
 // MARK: - ✅ 关键扩展：定义共享存储
 // ⚠️ 请务必将此处替换为你实际的 App Group ID
 extension UserDefaults {
-    static let shared = UserDefaults(suiteName: "group.com.yourname.akiimemory")
+    static let shared = AppConstants.sharedDefaults
 }
 
 struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
     @ObservedObject private var syncManager = SyncManager.shared
-    
+    @StateObject private var aiStore = AIAgentStore.shared
+
     // MARK: - 持久化存储 (共享存储)
-    @AppStorage("AIProvider", store: .shared) private var aiProvider = "volcengine"
-    @AppStorage("VolcengineAPIKey", store: .shared) private var volcApiKey = ""
-    @AppStorage("VolcengineModel", store: .shared) private var volcModel = "doubao-seed-1-6-flash-250828"
-    @AppStorage("GeminiAPIKey", store: .shared) private var geminiApiKey = ""
-    
     @AppStorage("NutstoreUser", store: .shared) private var username = ""
     @AppStorage("NutstorePass", store: .shared) private var password = ""
-    
+
     // MARK: - 状态管理
-    @State private var isTestingVolc = false
-    @State private var volcTestResult: Bool? = nil
-    
-    @State private var isTestingGemini = false
-    @State private var geminiTestResult: Bool? = nil
-    
+    @State private var editingProfile: AIAgentProfile?
+    @State private var showNewProfileEditor = false
+    @State private var profileDetail: AIAgentProfile?
+
     @State private var showClearAlert = false
     @State private var backupURL: URL?
     @State private var showShareSheet = false
@@ -62,72 +56,102 @@ struct SettingsView: View {
                     }
                 }
                 
-                // MARK: - 2. AI 识别引擎配置
+                /// MARK: - 2. AI Agent 配置（多档案）
                 Section(
-                    header: Text("AI 识别引擎"),
-                    footer: Text(aiProvider == "volcengine" ? "⚠️ 请输入 UUID 格式的 API Key (不带 Bearer)。\n推荐使用 doubao-seed-1-6-flash-250828 模型。" : "需要特殊网络环境。")
+                    header: Text("AI Agent"),
+                    footer: Text("可保存多个供应商配置（豆包 Ark、DeepSeek、Ollama、Gemini 等）并随时切换。点「编辑」修改档案，点星标设为当前使用。")
                 ) {
-                    Picker("当前使用", selection: $aiProvider) {
-                        Text("火山引擎 (豆包)").tag("volcengine")
-                        Text("Google Gemini").tag("gemini")
-                    }
-                    .pickerStyle(.segmented)
-                    
-                    if aiProvider == "volcengine" {
-                        // --- 火山引擎配置 ---
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text("API Key")
-                                .font(.caption).foregroundStyle(.secondary)
-                            SecureField("例如: c9d8e7...", text: $volcApiKey)
-                                .textContentType(.password)
-                                .autocorrectionDisabled()
-                                .textInputAutocapitalization(.never)
-                                .onChange(of: volcApiKey) { _, newValue in
-                                    volcApiKey = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
-                                }
+                    if aiStore.profiles.isEmpty {
+                        HStack {
+                            Spacer()
+                            Text("暂无配置，点击下方新增")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                            Spacer()
                         }
-                        
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text("Model ID")
-                                .font(.caption).foregroundStyle(.secondary)
-                            TextField("例如: doubao-seed-...", text: $volcModel)
-                                .autocorrectionDisabled()
-                                .textInputAutocapitalization(.never)
-                                .onChange(of: volcModel) { _, newValue in
-                                    volcModel = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
-                                }
-                        }
-                        
-                        Button {
-                            testVolcengine()
-                        } label: {
-                            HStack {
-                                Text(isTestingVolc ? "连接中..." : "测试连通性")
-                                Spacer()
-                                if let result = volcTestResult {
-                                    Image(systemName: result ? "checkmark.circle.fill" : "xmark.circle.fill")
-                                        .foregroundStyle(result ? .green : .red)
-                                }
-                            }
-                        }
-                        .disabled(isTestingVolc || volcApiKey.isEmpty)
-                        
+                        .padding(.vertical, 8)
                     } else {
-                        // --- Gemini 配置 ---
-                        SecureField("API Key", text: $geminiApiKey)
-                        Button {
-                            testGemini()
-                        } label: {
-                            HStack {
-                                Text(isTestingGemini ? "测试中..." : "测试连通性")
-                                Spacer()
-                                if let result = geminiTestResult {
-                                    Image(systemName: result ? "checkmark.circle.fill" : "xmark.circle.fill")
-                                        .foregroundStyle(result ? .green : .red)
+                        ForEach(aiStore.profiles) { profile in
+                            Button {
+                                profileDetail = profile
+                            } label: {
+                                HStack(spacing: 12) {
+                                    // 星标切换键
+                                    Image(systemName: profile.isActive ? "star.fill" : "star")
+                                        .foregroundStyle(profile.isActive ? .yellow : .secondary)
+                                        .contentShape(Rectangle())
+                                        .onTapGesture {
+                                            aiStore.makeActive(profile)
+                                        }
+                                        .padding(.vertical, 4)
+
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(profile.name)
+                                            .font(.subheadline.weight(.semibold))
+                                            .foregroundStyle(.primary)
+                                        Text(profile.provider.displayName + " · " + (profile.model.isEmpty ? "未选模型" : profile.model))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1)
+                                    }
+                                    Spacer()
+                                    if profile.isActive {
+                                        Text("当前")
+                                            .font(.caption2.bold())
+                                            .padding(.horizontal, 6)
+                                            .padding(.vertical, 3)
+                                            .background(Color.blue.opacity(0.12))
+                                            .foregroundStyle(.blue)
+                                            .cornerRadius(5)
+                                    } else {
+                                        Image(systemName: "chevron.right")
+                                            .font(.caption2)
+                                            .foregroundStyle(.tertiary)
+                                    }
                                 }
                             }
+                            .buttonStyle(.plain)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                Button(role: .destructive) {
+                                    aiStore.delete(profile)
+                                } label: {
+                                    Label("删除", systemImage: "trash")
+                                }
+                                Button {
+                                    editingProfile = profile
+                                } label: {
+                                    Label("编辑", systemImage: "pencil")
+                                }
+                                .tint(.blue)
+                            }
                         }
-                        .disabled(isTestingGemini || geminiApiKey.isEmpty)
+                    }
+
+                    Button {
+                        showNewProfileEditor = true
+                    } label: {
+                        Label("新增 AI 配置", systemImage: "plus.circle")
+                    }
+                }
+                .sheet(item: $profileDetail) { profile in
+                    AIAgentDetailView(
+                        profile: profile,
+                        onEdit: { editingProfile = profile },
+                        onActivate: { aiStore.makeActive(profile) },
+                        onDelete: {
+                            aiStore.delete(profile)
+                            profileDetail = nil
+                        }
+                    )
+                }
+                .sheet(item: $editingProfile) { profile in
+                    AIAgentProfileEditView(profileToEdit: profile) { saved in
+                        aiStore.addOrUpdate(saved)
+                    }
+                }
+                .sheet(isPresented: $showNewProfileEditor) {
+                    AIAgentProfileEditView(profileToEdit: nil) { saved in
+                        aiStore.add(saved)
                     }
                 }
                 
@@ -249,38 +273,10 @@ struct SettingsView: View {
         }
     }
     
-    private func testVolcengine() {
-        isTestingVolc = true
-        volcTestResult = nil
-        Task {
-             do {
-                 let success = try await VolcengineService.testConnection(apiKey: volcApiKey, model: volcModel)
-                 await MainActor.run {
-                     volcTestResult = success
-                     isTestingVolc = false
-                 }
-             } catch {
-                 print("Volc test failed: \(error)")
-                 await MainActor.run {
-                     volcTestResult = false
-                     isTestingVolc = false
-                 }
-             }
-        }
+    private func normalizeBaseURL(_ url: String) -> String {
+        AIAgentStore.normalizeBaseURL(url)
     }
-    
-    private func testGemini() {
-        isTestingGemini = true
-        geminiTestResult = nil
-        Task {
-             try? await Task.sleep(nanoseconds: 1 * 1_000_000_000)
-             await MainActor.run {
-                 geminiTestResult = true
-                 isTestingGemini = false
-             }
-        }
-    }
-    
+
     private func deleteAllData() {
         BackupManager.deleteAllData(context: modelContext)
         let generator = UINotificationFeedbackGenerator()

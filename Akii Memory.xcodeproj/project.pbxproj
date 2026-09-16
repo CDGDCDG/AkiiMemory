@@ -23,6 +23,14 @@
 		7A18ACB72F3DC4910041E20C /* ImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A18ACB52F3DC4910041E20C /* ImagePicker.swift */; };
 		7A18ACBA2F3DC5C90041E20C /* SourceIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A18ACB92F3DC5C90041E20C /* SourceIconView.swift */; };
 		7A18ACC02F3DD6EC0041E20C /* DateExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A18ACBF2F3DD6EC0041E20C /* DateExtractor.swift */; };
+		7A4982FB305A3EAF00BB0AC1 /* AppConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A4982FA305A3EAF00BB0AC1 /* AppConstants.swift */; };
+		7A4982FD305A3F3900BB0AC1 /* JobSyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A4982FC305A3F3900BB0AC1 /* JobSyncService.swift */; };
+		7A4982FF305A40B400BB0AC1 /* DocumentScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A4982FE305A40B400BB0AC1 /* DocumentScanner.swift */; };
+		7A498305305A46BC00BB0AC1 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7AA70AC42F3B966F0040C297 /* WidgetKit.framework */; };
+		7A498306305A46BC00BB0AC1 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7AA70AC62F3B966F0040C297 /* SwiftUI.framework */; };
+		7A498311305A46BE00BB0AC1 /* AkiiMemoryWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7A498304305A46BB00BB0AC1 /* AkiiMemoryWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		7A49831B305A474F00BB0AC1 /* LiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A49831A305A474F00BB0AC1 /* LiveActivityManager.swift */; };
+		7A498320305A4BB500BB0AC1 /* CompletePickupIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A49831F305A4BB500BB0AC1 /* CompletePickupIntent.swift */; };
 		7ABE26622F3BAAAC0089CE3A /* ExpenseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ABE26492F3BAAAC0089CE3A /* ExpenseView.swift */; };
 		7ABE26632F3BAAAC0089CE3A /* PickupAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ABE26542F3BAAAC0089CE3A /* PickupAttributes.swift */; };
 		7ABE26642F3BAAAC0089CE3A /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ABE264D2F3BAAAC0089CE3A /* RootTabView.swift */; };
@@ -47,6 +55,16 @@
 		7ABE26A82F3C43B70089CE3A /* RecognizedItem+Extensions.swift in Resources */ = {isa = PBXBuildFile; fileRef = 7ABE26A72F3C43B70089CE3A /* RecognizedItem+Extensions.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		7A49830F305A46BE00BB0AC1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7AA70A722F3B90BF0040C297 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7A498303305A46BB00BB0AC1;
+			remoteInfo = AkiiMemoryWidgetExtension;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXCopyFilesBuildPhase section */
 		7AA70ADB2F3B96720040C297 /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
@@ -54,6 +72,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
+				7A498311305A46BE00BB0AC1 /* AkiiMemoryWidgetExtension.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -77,6 +96,12 @@
 		7A18ACB52F3DC4910041E20C /* ImagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePicker.swift; sourceTree = "<group>"; };
 		7A18ACB92F3DC5C90041E20C /* SourceIconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceIconView.swift; sourceTree = "<group>"; };
 		7A18ACBF2F3DD6EC0041E20C /* DateExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateExtractor.swift; sourceTree = "<group>"; };
+		7A4982FA305A3EAF00BB0AC1 /* AppConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConstants.swift; sourceTree = "<group>"; };
+		7A4982FC305A3F3900BB0AC1 /* JobSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobSyncService.swift; sourceTree = "<group>"; };
+		7A4982FE305A40B400BB0AC1 /* DocumentScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentScanner.swift; sourceTree = "<group>"; };
+		7A498304305A46BB00BB0AC1 /* AkiiMemoryWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AkiiMemoryWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		7A49831A305A474F00BB0AC1 /* LiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManager.swift; sourceTree = "<group>"; };
+		7A49831F305A4BB500BB0AC1 /* CompletePickupIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompletePickupIntent.swift; sourceTree = "<group>"; };
 		7AA70A7A2F3B90BF0040C297 /* Akii Memory.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Akii Memory.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		7AA70AC42F3B966F0040C297 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		7AA70AC62F3B966F0040C297 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
@@ -105,7 +130,37 @@
 		7ABE26A72F3C43B70089CE3A /* RecognizedItem+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RecognizedItem+Extensions.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		7A498312305A46BE00BB0AC1 /* Exceptions for "AkiiMemoryWidget" folder in "AkiiMemoryWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 7A498303305A46BB00BB0AC1 /* AkiiMemoryWidgetExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		7A498307305A46BC00BB0AC1 /* AkiiMemoryWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				7A498312305A46BE00BB0AC1 /* Exceptions for "AkiiMemoryWidget" folder in "AkiiMemoryWidgetExtension" target */,
+			);
+			path = AkiiMemoryWidget;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
 /* Begin PBXFrameworksBuildPhase section */
+		7A498301305A46BB00BB0AC1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7A498306305A46BC00BB0AC1 /* SwiftUI.framework in Frameworks */,
+				7A498305305A46BC00BB0AC1 /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		7AA70A772F3B90BF0040C297 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -127,9 +182,18 @@
 			path = PartTimeJob;
 			sourceTree = "<group>";
 		};
+		7A49831E305A4BB500BB0AC1 /* AppIntents */ = {
+			isa = PBXGroup;
+			children = (
+				7A49831F305A4BB500BB0AC1 /* CompletePickupIntent.swift */,
+			);
+			path = AppIntents;
+			sourceTree = "<group>";
+		};
 		7AA70A712F3B90BF0040C297 = {
 			isa = PBXGroup;
 			children = (
+				7A498307305A46BC00BB0AC1 /* AkiiMemoryWidget */,
 				7AA70AC32F3B966F0040C297 /* Frameworks */,
 				7AA70A7B2F3B90BF0040C297 /* Products */,
 				7ABE26612F3BAAAC0089CE3A /* Akii Memory */,
@@ -140,6 +204,7 @@
 			isa = PBXGroup;
 			children = (
 				7AA70A7A2F3B90BF0040C297 /* Akii Memory.app */,
+				7A498304305A46BB00BB0AC1 /* AkiiMemoryWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -203,6 +268,7 @@
 				7A18ACB92F3DC5C90041E20C /* SourceIconView.swift */,
 				7A18ACB12F3DBFB00041E20C /* MemoDetailView.swift */,
 				7A18ACAE2F3DBFA60041E20C /* AkiiMemoView.swift */,
+				7A4982FE305A40B400BB0AC1 /* DocumentScanner.swift */,
 			);
 			path = Inbox;
 			sourceTree = "<group>";
@@ -262,6 +328,9 @@
 				7ABE26572F3BAAAC0089CE3A /* NutstoreWebDAV.swift */,
 				7ABE26582F3BAAAC0089CE3A /* ScreenshotImportService.swift */,
 				7ABE26592F3BAAAC0089CE3A /* SyncManager.swift */,
+				7A4982FA305A3EAF00BB0AC1 /* AppConstants.swift */,
+				7A4982FC305A3F3900BB0AC1 /* JobSyncService.swift */,
+				7A49831A305A474F00BB0AC1 /* LiveActivityManager.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -288,6 +357,7 @@
 				7ABE265D2F3BAAAC0089CE3A /* Akii Memory.entitlements */,
 				7ABE265E2F3BAAAC0089CE3A /* Assets.xcassets */,
 				7ABE265F2F3BAAAC0089CE3A /* ContentView.swift */,
+				7A49831E305A4BB500BB0AC1 /* AppIntents */,
 			);
 			path = "Akii Memory";
 			sourceTree = "<group>";
@@ -295,6 +365,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		7A498303305A46BB00BB0AC1 /* AkiiMemoryWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7A498313305A46BE00BB0AC1 /* Build configuration list for PBXNativeTarget "AkiiMemoryWidgetExtension" */;
+			buildPhases = (
+				7A498300305A46BB00BB0AC1 /* Sources */,
+				7A498301305A46BB00BB0AC1 /* Frameworks */,
+				7A498302305A46BB00BB0AC1 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7A498307305A46BC00BB0AC1 /* AkiiMemoryWidget */,
+			);
+			name = AkiiMemoryWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = AkiiMemoryWidgetExtension;
+			productReference = 7A498304305A46BB00BB0AC1 /* AkiiMemoryWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		7AA70A792F3B90BF0040C297 /* Akii Memory */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7AA70A872F3B90C10040C297 /* Build configuration list for PBXNativeTarget "Akii Memory" */;
@@ -307,6 +399,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				7A498310305A46BE00BB0AC1 /* PBXTargetDependency */,
 			);
 			name = "Akii Memory";
 			packageProductDependencies = (
@@ -322,9 +415,12 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2620;
+				LastSwiftUpdateCheck = 2700;
 				LastUpgradeCheck = 2620;
 				TargetAttributes = {
+					7A498303305A46BB00BB0AC1 = {
+						CreatedOnToolsVersion = 27.0;
+					};
 					7AA70A792F3B90BF0040C297 = {
 						CreatedOnToolsVersion = 26.2;
 					};
@@ -345,11 +441,19 @@
 			projectRoot = "";
 			targets = (
 				7AA70A792F3B90BF0040C297 /* Akii Memory */,
+				7A498303305A46BB00BB0AC1 /* AkiiMemoryWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		7A498302305A46BB00BB0AC1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		7AA70A782F3B90BF0040C297 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -362,12 +466,20 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		7A498300305A46BB00BB0AC1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		7AA70A762F3B90BF0040C297 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				7A18AC7D2F3C540D0041E20C /* SharedModelContainer.swift in Sources */,
 				7ABE26622F3BAAAC0089CE3A /* ExpenseView.swift in Sources */,
+				7A4982FF305A40B400BB0AC1 /* DocumentScanner.swift in Sources */,
 				7ABE26632F3BAAAC0089CE3A /* PickupAttributes.swift in Sources */,
 				7ABE26642F3BAAAC0089CE3A /* RootTabView.swift in Sources */,
 				7ABE26922F3BB3940089CE3A /* VolcengineService.swift in Sources */,
@@ -380,6 +492,7 @@
 				7A18ACAF2F3DBFA60041E20C /* AkiiMemoView.swift in Sources */,
 				7A18AC842F3C5A480041E20C /* AddJobView.swift in Sources */,
 				7A18ACAA2F3DBF3F0041E20C /* BackupModels.swift in Sources */,
+				7A4982FB305A3EAF00BB0AC1 /* AppConstants.swift in Sources */,
 				7ABE26A32F3C408D0089CE3A /* AddExpenseView.swift in Sources */,
 				7A18ACBA2F3DC5C90041E20C /* SourceIconView.swift in Sources */,
 				7A18ACA12F3C86F40041E20C /* PartTimeJobView.swift in Sources */,
@@ -387,10 +500,13 @@
 				7A18AC9D2F3C700A0041E20C /* NotificationManager.swift in Sources */,
 				7ABE26A02F3C3BA70089CE3A /* CalendarManager.swift in Sources */,
 				7ABE268F2F3BAEC90089CE3A /* GeminiService.swift in Sources */,
+				7A4982FD305A3F3900BB0AC1 /* JobSyncService.swift in Sources */,
 				7A18AC9A2F3C6FFE0041E20C /* OCRProcessor.swift in Sources */,
+				7A498320305A4BB500BB0AC1 /* CompletePickupIntent.swift in Sources */,
 				7A18AC872F3C5A530041E20C /* PartTimeListView.swift in Sources */,
 				7A18AC822F3C5A320041E20C /* PartTimeJob.swift in Sources */,
 				7A18ACAD2F3DBF530041E20C /* BackupManager.swift in Sources */,
+				7A49831B305A474F00BB0AC1 /* LiveActivityManager.swift in Sources */,
 				7A18ACA42F3C873A0041E20C /* PartTimeDetailSheet.swift in Sources */,
 				7ABE266E2F3BAAAC0089CE3A /* AddExpenseSheet.swift in Sources */,
 				7A18ACC02F3DD6EC0041E20C /* DateExtractor.swift in Sources */,
@@ -407,7 +523,97 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		7A498310305A46BE00BB0AC1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7A498303305A46BB00BB0AC1 /* AkiiMemoryWidgetExtension */;
+			targetProxy = 7A49830F305A46BE00BB0AC1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		7A498314305A46BE00BB0AC1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = W9DG7KAUBH;
+				ENABLE_APP_SANDBOX = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AkiiMemoryWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = AkiiMemoryWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.cdg.Akii-Memory.AkiiMemoryWidget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				XROS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Debug;
+		};
+		7A498315305A46BE00BB0AC1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = W9DG7KAUBH;
+				ENABLE_APP_SANDBOX = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AkiiMemoryWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = AkiiMemoryWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.cdg.Akii-Memory.AkiiMemoryWidget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				XROS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Release;
+		};
 		7AA70A852F3B90C10040C297 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -543,12 +749,16 @@
 				INFOPLIST_FILE = "Akii-Memory-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Akii;
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "读取和写入日历事件";
+				INFOPLIST_KEY_NSCameraUsageDescription = "用于扫描文档并识别文字内容";
+				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "需要访问提醒事项，以便将识别到的日程设为提醒事项，准时提醒你";
+				INFOPLIST_KEY_NSRemindersUsageDescription = "需要访问提醒事项，以便将识别到的日程设为提醒事项";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -583,12 +793,16 @@
 				INFOPLIST_FILE = "Akii-Memory-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Akii;
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "读取和写入日历事件";
+				INFOPLIST_KEY_NSCameraUsageDescription = "用于扫描文档并识别文字内容";
+				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "需要访问提醒事项，以便将识别到的日程设为提醒事项，准时提醒你";
+				INFOPLIST_KEY_NSRemindersUsageDescription = "需要访问提醒事项，以便将识别到的日程设为提醒事项";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -612,6 +826,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		7A498313305A46BE00BB0AC1 /* Build configuration list for PBXNativeTarget "AkiiMemoryWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7A498314305A46BE00BB0AC1 /* Debug */,
+				7A498315305A46BE00BB0AC1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		7AA70A752F3B90BF0040C297 /* Build configuration list for PBXProject "Akii Memory" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

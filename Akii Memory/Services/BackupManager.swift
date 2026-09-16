@@ -44,6 +44,7 @@ class BackupManager {
                 },
                 expenses: expenses.map { expense in
                     BackupExpense(
+                        id: expense.id,
                         amount: expense.amount,
                         category: expense.category,
                         date: expense.date,
@@ -62,7 +63,9 @@ class BackupManager {
                         note: job.note,
                         typeRawValue: job.type.rawValue,
                         customIncome: job.customIncome,
-                        isPaid: job.isPaid
+                        isPaid: job.isPaid,
+                        expenseID: job.expenseID,
+                        id: job.id
                     )
                 }
             )
@@ -99,8 +102,9 @@ class BackupManager {
         
         // 2. 恢复记账 (Expense)
         for dto in backupContainer.expenses {
-            // 参数顺序: amount -> category -> date -> note -> type -> imageData -> content
+            // 参数顺序: id -> amount -> category -> date -> note -> type -> imageData -> content
             let item = Expense(
+                id: dto.id ?? UUID(),
                 amount: dto.amount,
                 category: dto.category,
                 date: dto.date,
@@ -114,8 +118,9 @@ class BackupManager {
         
         // 3. 恢复兼职 (PartTimeJob)
         for dto in backupContainer.partTimeJobs {
-            // 参数顺序: date -> content -> duration -> payer -> note -> type -> customIncome -> isPaid
+            // 参数顺序: id -> date -> content -> duration -> payer -> note -> type -> customIncome -> isPaid -> expenseID
             let item = PartTimeJob(
+                id: dto.id ?? UUID(),
                 date: dto.date,
                 content: dto.content,
                 duration: dto.duration,
@@ -123,7 +128,8 @@ class BackupManager {
                 note: dto.note,
                 type: PartTimeJobType(rawValue: dto.typeRawValue) ?? .workStudy,
                 customIncome: dto.customIncome,
-                isPaid: dto.isPaid
+                isPaid: dto.isPaid,
+                expenseID: dto.expenseID
             )
             context.insert(item)
         }
@@ -153,6 +159,9 @@ class BackupManager {
         
         // 5. 提交事务
         try context.save()
+
+        // 6. 补偿同步：旧备份/未链接的已结款工作，补建对应收入记录
+        JobSyncService.reconcileAll(context: context)
     }
     
     // MARK: - 清空数据
